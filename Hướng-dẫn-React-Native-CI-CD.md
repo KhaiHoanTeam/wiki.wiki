@@ -25,3 +25,5 @@ Hình 1.1: https://developer.apple.com/account
 Hình 1.2: Chọn App ID và continue
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_bundleid_ios/create_bundle_id_3.png)
 Hình 1.3: Đặt Bundle ID cho project, ở đây mình đặt com.trainingcicd (các bạn cần để ý kĩ khúc này sau này sẽ liên quan tơi tạo môi trường), và quy tắc đặt tên thường sẽ là tên miền viết ngược lại. Ví dụ: google.com sẽ đặt com.google
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_bundleid_ios/create_bundle_id_5.png?raw=true)
+Hình 1.4: Sau khi tạo xong thì các bạn mở xcode lên và điền vào cái bundle id mà bạn đã tạo và build deploy thử, nếu được thì là ok rồi đó.
