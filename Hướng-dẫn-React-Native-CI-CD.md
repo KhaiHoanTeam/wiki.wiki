@@ -1,4 +1,5 @@
 **Xin chào mọi người đã đến trang hướng dẫn CICD của Nguyên và Tâm là 2 thành viên cộp cán của công ty 96, ngày hôm nay Nguyên và Tâm sẽ hướng dẫn làm thế nào để có thể config CI/CD một cách dễ hiểu nhất đến mọi người.**
+
 **Nói sơ về lý thuyết một xíu, cái này các bạn có thể tự search trên mạng để đọc hoặc có thể hỏi con ChatGPT nha chứ ai gảnh ghi dài.**
 
 ## **Định nghĩa:**
