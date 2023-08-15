@@ -17,5 +17,11 @@ Nhìn chung là vậy còn ai hiểu thêm có thể search thêm hoặc nhìn c
 Sau khi đã có project bây giờ chúng ta hãy cũng bắt đầu setup CI/CD nào
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
 - Trước đó chúng ta cần tạo 1 cái bundleId cho IOS, mình sẽ chỉ siêu chi tiết ở đây luôn hoặc nếu bạn đã biết thì có thể next qua bước này.
-A. Tạo Bundle ID cho IOS:
+A. Tạo Bundle ID cho IOS: (làm theo các bước trong hình
 
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_bundleid_ios/create_bundle_id_1.png?raw=true)
+Hình 1.1: https://developer.apple.com/account
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_bundleid_ios/create_bundle_id_2.png?raw=true)
+Hình 1.2: Chọn App ID và continue
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_bundleid_ios/create_bundle_id_3.png)
+Hình 1.3: Đặt Bundle ID cho project, ở đây mình đặt com.trainingcicd (các bạn cần để ý kĩ khúc này sau này sẽ liên quan tơi tạo môi trường), và quy tắc đặt tên thường sẽ là tên miền viết ngược lại. Ví dụ: google.com sẽ đặt com.google
