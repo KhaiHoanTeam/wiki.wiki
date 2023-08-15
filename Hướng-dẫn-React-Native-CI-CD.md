@@ -8,7 +8,8 @@
 Nhìn chung là vậy còn ai hiểu thêm có thể search thêm hoặc nhìn cái hình này rồi tự nghiên cứu thêm
 ![ci_cd_image](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/ci_cd_workflow.jpg?raw=true)
 
-## **Bước 1:** Đầu tiên chúng ta cần init một cái project mới nhé ở đây Nguyên sẽ clone project training-cicd-react-native, mọi người có thể clone project này về để xem nhưng cách tốt nhất để học vẫn là tạo một project mới nhé.
+## **Bước 1:** 
+Đầu tiên chúng ta cần init một cái project mới nhé ở đây Nguyên sẽ clone project training-cicd-react-native, mọi người có thể clone project này về để xem nhưng cách tốt nhất để học vẫn là tạo một project mới nhé.
 - Link repo: https://github.com/KhaiHoanTeam/training-cicd-react-native
 - Ok sau khi clone thì mình đã có 1 project mới hoàn toàn.
 ![new_project](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/img_1.png?raw=true)
