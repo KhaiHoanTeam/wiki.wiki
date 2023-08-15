@@ -1,7 +1,7 @@
 **Xin chào mọi người đã đến trang hướng dẫn CICD của Nguyên và Tâm là 2 thành viên cộp cán của công ty 96, ngày hôm nay Nguyên và Tâm sẽ hướng dẫn làm thế nào để có thể config CI/CD một cách dễ hiểu nhất đến mọi người.**
 **Nói sơ về lý thuyết một xíu, cái này các bạn có thể tự search trên mạng để đọc hoặc có thể hỏi con ChatGPT nha chứ ai gảnh ghi dài.**
-### 1. - **CI(Continuous integration):** Hiểu đơn giản thì là quá trình đưa code lên review xem ok không ngon lành không(quá trình này diễn ra tự động các bạn có thể tìm SonarQue), xong install thư viện các kiểu rồi sau đó build ra file IPA và aab.
-### 1. - **CD (Continuous deploy):** Đơn giản là sẽ cầm 2 cái file ipa và aab đưa lên testflight và firebase để sau đó bên tester và BA có thể manual test đó.
+> 1. - **CI(Continuous integration):** Hiểu đơn giản thì là quá trình đưa code lên review xem ok không ngon lành không(quá trình này diễn ra tự động các bạn có thể tìm SonarQue), xong install thư viện các kiểu rồi sau đó build ra file IPA và aab.
+> 1. - **CD (Continuous deploy):** Đơn giản là sẽ cầm 2 cái file ipa và aab đưa lên testflight và firebase để sau đó bên tester và BA có thể manual test đó.
 Nhìn chung là vậy còn ai hiểu thêm có thể search thêm hoặc nhìn cái hình này rồi tự nghiên cứu thêm
 ![ci_cd_image](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/ci_cd_workflow.jpg?raw=true)
 Bước 1: Đầu tiên chúng ta cần init một cái project mới nhé ở đây Nguyên sẽ clone project training-cicd-react-native, mọi người có thể clone project này về để xem nhưng cách tốt nhất để học vẫn là tạo một project mới nhé.
