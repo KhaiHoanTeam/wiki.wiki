@@ -7,6 +7,7 @@
 > 1. - **CD (Continuous deploy):** Đơn giản là sẽ cầm 2 cái file ipa và aab đưa lên testflight và firebase để sau đó bên tester và BA có thể manual test đó.
 Nhìn chung là vậy còn ai hiểu thêm có thể search thêm hoặc nhìn cái hình này rồi tự nghiên cứu thêm
 ![ci_cd_image](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/ci_cd_workflow.jpg?raw=true)
+
 ## **Bước 1:** Đầu tiên chúng ta cần init một cái project mới nhé ở đây Nguyên sẽ clone project training-cicd-react-native, mọi người có thể clone project này về để xem nhưng cách tốt nhất để học vẫn là tạo một project mới nhé.
 - Link repo: https://github.com/KhaiHoanTeam/training-cicd-react-native
 - Ok sau khi clone thì mình đã có 1 project mới hoàn toàn.
