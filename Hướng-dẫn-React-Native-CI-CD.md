@@ -15,7 +15,6 @@ Nhìn chung là vậy còn ai hiểu thêm có thể search thêm hoặc nhìn c
 ![new_project](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/img_1.png?raw=true)
 ## **Bước 2: Tạo Bundle ID cho Project**
 Sau khi đã có project bây giờ chúng ta hãy cũng bắt đầu setup CI/CD nào
-- Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
 - Trước đó chúng ta cần tạo 1 cái bundleId cho IOS, mình sẽ chỉ siêu chi tiết ở đây luôn hoặc nếu bạn đã biết thì có thể next qua bước này.
 A. Tạo Bundle ID cho IOS: (làm theo các bước trong hình)
 
@@ -35,4 +34,5 @@ Hình 2.2: Add firebase vào project
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/create_firebase_android/android_1.png?raw=true)
 Hình 2.3: Tải google-service.json về rồi cứ next next nha
 Ok vậy là hoàn thành bước 2 rồi chúng ta tiếp nào
-
+## **Bước 3: Tạo File CI**
+- Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
