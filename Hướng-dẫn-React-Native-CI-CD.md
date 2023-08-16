@@ -46,6 +46,151 @@ Rồi sau đó chúng ta chạy câu lệnh này để tra xem fastlane đã cà
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/checkversion_fastlane.png?raw=true)
 Hình 3.2: Ra được như vầy thì là ok rồi đó mọi người
 ## **Bước 4: Config fastlane** 
-- Đầu tiên chúng ta sẽ tạo một thư mục ngoài cùng có tên
+- Tạo thư mục fastlane-> tạo 1 file và đặt tên Fastfile rồi bắt đầu code thôi nào
+Đây mình sẽ để config của dự án liberty exchange và sẽ giải thích từng dòng cho mọi người hiểu
+```ts
+before_all do
+  # env firebase
+  ENV["FIREBASE_GROUP_TESTER"] = "liberty-exchange"
+  # env ios
+  ENV["INFO_PLIST_PATH"] = "ios/LibertyApp/Info.plist"
+  ENV["XCODEWORKSPACE_PATH"] = "./ios/LibertyApp.xcworkspace"
+  ENV["IPA_PATH"]= "./build/ios/ipa/LibertyApp.ipa"
+  ENV["XCODEPROJ_PATH"] = "ios/LibertyApp.xcodeproj"
+  ENV["TEAM_ID"] = "125636177"
+  ENV["RCT_NO_LAUNCH_PACKAGER"] = "1"
+  ENV["IOS_APP_SCHEME"]="LibertyApp"
+  # env android
+  ENV["AAB_PATH"] = './android/app/build/outputs/bundle/release/app-release.aab'
+  ENV["APK_PATH"] = "./android/app/build/outputs/apk/release/app-universal-release.apk"
+  ENV["GRADLE_FILE_PATH"] = "./android/app/build.gradle"
+end
 
+"################### IOS ###################"
+platform :ios do
+
+  change_log = changelog_from_git_commits(
+    commits_count: 1,
+    pretty: "%cd - %s",
+    match_lightweight_tag: false,
+  )
+
+  desc "Increase build number"
+  lane :increase_build_number_ios do
+    previous_build_number = latest_testflight_build_number(
+      username: ENV["FASTLANE_USER"],
+      team_id: ENV["TEAM_ID"],
+      app_identifier: ENV["IOS_APP_IDENTIFIER"],
+    )
+
+    increment_build_number(
+      build_number: previous_build_number + 1,
+      xcodeproj: ENV["XCODEPROJ_PATH"]
+    )
+  end
+
+  desc "Build ipa file"
+  lane :build_ios do |options|
+    set_info_plist_value(
+      path: ENV["INFO_PLIST_PATH"],
+      key: "CFBundleDisplayName", value:ENV["APP_NAME"]
+    )
+
+    configuration= 'ReleaseStaging'
+    if options[:mode] === 'pro'
+      puts '------------------------------'
+      puts '----BUILD IOS MODE App Store-----'
+      configuration = 'ReleaseProd'
+    end
+
+    build_app(
+      configuration: configuration,
+      scheme: ENV["IOS_APP_SCHEME"],
+      export_method: 'app-store',
+      workspace: ENV["XCODEWORKSPACE_PATH"],
+      output_directory: "./build/ios/ipa/",
+      clean: true,
+      silent: true,
+      xcargs: "-allowProvisioningUpdates",
+      export_options: {
+        provisioningProfiles: {
+          ENV["IOS_APP_IDENTIFIER"] => ENV["IOS_STORE_PROVISION"]
+        }
+      }
+    )
+  end
+
+  desc "Build app-store"
+  lane :build_appstore do |options|
+    increase_build_number_ios()
+    build_ios(mode: options[:mode])
+  end
+
+  desc "Build and upload to testflight IOS"
+  lane :upload_test_flight do
+    upload_to_testflight(
+      changelog: change_log,
+      app_identifier: ENV["IOS_APP_IDENTIFIER"],
+      username: ENV["FASTLANE_USER"],
+      team_id: ENV["TEAM_ID"],
+      ipa: ENV["IPA_PATH"],
+      distribute_external: true,
+      groups: ["liberty-external"],
+      reject_build_waiting_for_review: true,
+      notify_external_testers: true,
+      skip_waiting_for_build_processing: false,
+    )
+  end
+end
+
+"################### ANDROID ###################"
+platform :android do
+  desc "Build android apk file"
+  lane :build_apk do
+    # gradle(task: 'clean', project_dir: 'android')
+    gradle(task: 'assemble', build_type: 'Release', project_dir: './android')
+  end
+
+  desc "Build android aab file"
+  lane :build_aab do
+    gradle(task: 'clean', project_dir: 'android')
+    gradle(task: 'bundle', build_type: 'Release', project_dir: './android')
+  end
+
+  desc "Release APK to firebase"
+  lane :distribute_firebase_apk do
+    change_log = changelog_from_git_commits(
+      commits_count: 1,
+      pretty: "%cd - %s",
+      match_lightweight_tag: false,
+    )
+
+    firebase_app_distribution(
+      app: ENV["ANDROID_FIREBASE_ID"],
+      apk_path: ENV["APK_PATH"],
+      groups: ENV["FIREBASE_GROUP_TESTER"],
+      release_notes: change_log,
+      firebase_cli_token: ENV["FIREBASE_CLI_TOKEN"]
+    )
+  end
+
+  desc "Release AAB to firebase"
+  lane :distribute_firebase_aab do
+    change_log = changelog_from_git_commits(
+      commits_count: 1,
+      pretty: "%cd - %s",
+      match_lightweight_tag: false,
+    )
+
+    firebase_app_distribution(
+      app: "1:810091401152:android:5cbd100e8929876bd68225",
+      apk_path: ENV["AAB_PATH"],
+      groups: ENV["FIREBASE_GROUP_TESTER"],
+      release_notes: change_log,
+      firebase_cli_token: ENV["FIREBASE_CLI_TOKEN"],
+      android_artifact_type: "AAB"
+    )
+  end
+end
+```
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
