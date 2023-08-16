@@ -35,6 +35,7 @@ Hình 2.2: Add firebase vào project
 Hình 2.3: Tải google-service.json về rồi cứ next next nha
 Ok vậy là hoàn thành bước 2 rồi chúng ta tiếp nào
 ## **Bước 3: Cài đặt Fastlane. Fastlane là gì???**
+Có vài cách để cài fastlane:https://docs.fastlane.tools/getting-started/ios/setup/ Nhưng ở đây mình sẽ chỉ các bạn cài bằng bundler
 - Nói đơn giản để có thể tự động việc build và deploy ứng dụng của bạn thì đó chính là nhờ **Fastlane**
 - Đầu tiên chúng ta cần chạy câu lệnh ``` bundle install --path vendor/bundle ``` để cài bundler để ta có thể cài fastlane
 - Sau khi đã cài xong chúng ta thêm dòng này vào file Gemfile ```gem 'fastlane'```
@@ -44,6 +45,7 @@ Sau đó ta nhập câu lệnh này để install: ```bundle install```
 Rồi sau đó chúng ta chạy câu lệnh này để tra xem fastlane đã cài được chưa: ```bundle exec fastlane -v```
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/checkversion_fastlane.png?raw=true)
 Hình 3.2: Ra được như vầy thì là ok rồi đó mọi người
-
+## **Bước 4: Config fastlane** 
+- Đầu tiên chúng ta sẽ tạo một thư mục ngoài cùng có tên
 
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
