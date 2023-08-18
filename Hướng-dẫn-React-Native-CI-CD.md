@@ -57,7 +57,7 @@ before_all do // các đoạn code trong cái before_all này có nghĩa là nó
   ENV["XCODEWORKSPACE_PATH"] = "./ios/RNPracticeCiCd.xcworkspace" // mấy dòng này tương tự trên
   ENV["IPA_PATH"]= "./build/ios/ipa/RNPracticeCiCd.ipa"
   ENV["XCODEPROJ_PATH"] = "ios/RNPracticeCiCd.xcodeproj"
-  ENV["TEAM_ID"] = "125636177" // cái này mình cũng ko biết là lấy ở chỗ nào, nhưng theo anh Ngọc thì bạn cứ điền bừa rồi nó sẽ báo sai rồi trả về 1 list cho bạn chọn
+  ENV["TEAM_ID"] = "125636177" // cái này mình cũng ko biết là lấy ở chỗ nào, nhưng theo anh Ngọc thì bạn cứ điền bừa rồi nó sẽ báo sai rồi trả về 1 list cho bạn chọn. Mình có tìm hiểu thì đúng là ghi bừa ra, và cái này gọi là Developer Portal Team ID -> vào đây để đọc thêm https://docs.fastlane.tools/actions/team_id/
   ENV["RCT_NO_LAUNCH_PACKAGER"] = "1"
   ENV["IOS_APP_SCHEME"]="RNPracticeCiCd"
   # env android
@@ -69,7 +69,7 @@ end
 "################### IOS ###################"
 platform :ios do
 
-  change_log = changelog_from_git_commits(
+  change_log = changelog_from_git_commits( //https://docs.fastlane.tools/actions/changelog_from_git_commits/ các bạn có thể đọc thêm ở đây
     commits_count: 1,
     pretty: "%cd - %s",
     match_lightweight_tag: false,
