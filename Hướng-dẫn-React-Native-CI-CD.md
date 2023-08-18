@@ -49,19 +49,19 @@ Hình 3.2: Ra được như vầy thì là ok rồi đó mọi người
 - Tạo thư mục fastlane-> tạo 1 file và đặt tên Fastfile rồi bắt đầu code thôi nào
 Đây mình sẽ để config của dự án liberty exchange và sẽ giải thích từng dòng cho mọi người hiểu
 ```ts
-before_all do
+before_all do // các đoạn code trong cái before_all này có nghĩa là nó sẽ thực hiện trước hết tất cả, ở đây là mình đang khai báo các ENV
   # env firebase
-  ENV["FIREBASE_GROUP_TESTER"] = "liberty-exchange"
+  ENV["FIREBASE_GROUP_TESTER"] = "liberty-exchange" //cái này các bạn vào firebase -> Release and Monitor -> App Distribution -> tạo 1 group tester thì cái này chính là cái bạn tạo đó, xong các bạn có thể add tester nào bạn muốn cho test :)
   # env ios
-  ENV["INFO_PLIST_PATH"] = "ios/LibertyApp/Info.plist"
-  ENV["XCODEWORKSPACE_PATH"] = "./ios/LibertyApp.xcworkspace"
-  ENV["IPA_PATH"]= "./build/ios/ipa/LibertyApp.ipa"
-  ENV["XCODEPROJ_PATH"] = "ios/LibertyApp.xcodeproj"
-  ENV["TEAM_ID"] = "125636177"
+  ENV["INFO_PLIST_PATH"] = "ios/RNPracticeCiCd/Info.plist" // cái này thì cứ vào project của bạn theo cái đường dẫn đấy lấy cái tên project để thay vào thôi ở đây mình là Practice
+  ENV["XCODEWORKSPACE_PATH"] = "./ios/RNPracticeCiCd.xcworkspace" // mấy dòng này tương tự trên
+  ENV["IPA_PATH"]= "./build/ios/ipa/RNPracticeCiCd.ipa"
+  ENV["XCODEPROJ_PATH"] = "ios/RNPracticeCiCd.xcodeproj"
+  ENV["TEAM_ID"] = "125636177" // cái này mình cũng ko biết là lấy ở chỗ nào, nhưng theo anh Ngọc thì bạn cứ điền bừa rồi nó sẽ báo sai rồi trả về 1 list cho bạn chọn
   ENV["RCT_NO_LAUNCH_PACKAGER"] = "1"
-  ENV["IOS_APP_SCHEME"]="LibertyApp"
+  ENV["IOS_APP_SCHEME"]="RNPracticeCiCd"
   # env android
-  ENV["AAB_PATH"] = './android/app/build/outputs/bundle/release/app-release.aab'
+  ENV["AAB_PATH"] = './android/app/build/outputs/bundle/release/app-release.aab' // còn đây là android cứ để yên cũng được
   ENV["APK_PATH"] = "./android/app/build/outputs/apk/release/app-universal-release.apk"
   ENV["GRADLE_FILE_PATH"] = "./android/app/build.gradle"
 end
