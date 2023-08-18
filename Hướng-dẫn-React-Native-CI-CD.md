@@ -78,32 +78,32 @@ platform :ios do
   desc "Increase build number"
   lane :increase_build_number_ios do
     previous_build_number = latest_testflight_build_number(
-      username: ENV["FASTLANE_USER"],
-      team_id: ENV["TEAM_ID"],
-      app_identifier: ENV["IOS_APP_IDENTIFIER"],
+      username: ENV["FASTLANE_USER"], // những cái này chúng ta sẽ config ở trên github trong settings của repo mình sẽ để hình ảnh chi tiết phía dưới giúp bạn hiểu rõ ràng // FASTLANE_USER chính là user login apple của bạn
+      team_id: ENV["TEAM_ID"], // cái này là Developer Portal Team ID mình có config ở trên
+      app_identifier: ENV["IOS_APP_IDENTIFIER"], // cái này thì là cái bundle ID á
     )
 
     increment_build_number(
-      build_number: previous_build_number + 1,
+      build_number: previous_build_number + 1, // này thì tăng build number sau mỗi lần build 
       xcodeproj: ENV["XCODEPROJ_PATH"]
     )
   end
 
-  desc "Build ipa file"
+  desc "Build ipa file" //sau cái đống phía trên mình sẽ tới bước build ipa 
   lane :build_ios do |options|
     set_info_plist_value(
-      path: ENV["INFO_PLIST_PATH"],
-      key: "CFBundleDisplayName", value:ENV["APP_NAME"]
+      path: ENV["INFO_PLIST_PATH"], // cái này đã config ở trong before do all nè 
+      key: "CFBundleDisplayName", value:ENV["APP_NAME"] // app name
     )
 
-    configuration= 'ReleaseStaging'
+    configuration= 'ReleaseStaging' // ở đây sẽ là bước xem mình đã chọn môi trường nào, tí mình sẽ có 1 một bước nói rõ về cách config môi trường nhé
     if options[:mode] === 'pro'
       puts '------------------------------'
       puts '----BUILD IOS MODE App Store-----'
       configuration = 'ReleaseProd'
     end
 
-    build_app(
+    build_app( //những cái dưới này thì cứ để yên vầy thôi.
       configuration: configuration,
       scheme: ENV["IOS_APP_SCHEME"],
       export_method: 'app-store',
@@ -126,7 +126,7 @@ platform :ios do
     build_ios(mode: options[:mode])
   end
 
-  desc "Build and upload to testflight IOS"
+  desc "Upload to testflight IOS" //sau khi có file ipa thì bước này nó sẽ đưa lên testflight
   lane :upload_test_flight do
     upload_to_testflight(
       changelog: change_log,
@@ -146,18 +146,18 @@ end
 "################### ANDROID ###################"
 platform :android do
   desc "Build android apk file"
-  lane :build_apk do
+  lane :build_apk do // cái này nhìn chung cũng dễ hiểu, để build được file apk thì trước đó ta clean, sau đó là build file apk type release
     # gradle(task: 'clean', project_dir: 'android')
     gradle(task: 'assemble', build_type: 'Release', project_dir: './android')
   end
 
   desc "Build android aab file"
-  lane :build_aab do
-    gradle(task: 'clean', project_dir: 'android')
+  lane :build_aab do // tương tự trên nhưng này là build file aab
+    gradle(task: 'clean', project_dir: 'android') 
     gradle(task: 'bundle', build_type: 'Release', project_dir: './android')
   end
 
-  desc "Release APK to firebase"
+  desc "Release APK to firebase" // như desc thì cái này đưa apk lên firebase, thường thì link apk này sẽ đưa cho mkt để dùng cho trường hợp các máy dùng huaweii
   lane :distribute_firebase_apk do
     change_log = changelog_from_git_commits(
       commits_count: 1,
@@ -174,7 +174,7 @@ platform :android do
     )
   end
 
-  desc "Release AAB to firebase"
+  desc "Release AAB to firebase" // đưa file aab lên firebase
   lane :distribute_firebase_aab do
     change_log = changelog_from_git_commits(
       commits_count: 1,
