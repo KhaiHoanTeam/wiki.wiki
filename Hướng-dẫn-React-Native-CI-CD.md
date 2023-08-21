@@ -237,7 +237,8 @@ PRO_GOOGLESERVICE_INFO_PLIST và PRO_GOOGLE_SERVICES_JSON: 2 cái này là 2 fil
 RELEASE_KEYSTORE_BASE64: ```keytool -genkeypair -v -storetype PKCS12 -keystore my-upload-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000``` nhập lệnh này để gen ra cái keystore. Sau khi có file prod.keystore bạn chạy lệnh này ```cat [tên_file].keystore | base64```
 
 Viết script deploy.sh: Tạo file scripts/deploy.sh
-```
+```sh
+
 # /bin/bash -l
 source scripts/func/config.sh
 export LANG=en_US.UTF-8
@@ -255,8 +256,8 @@ echo "$title"
 PS3="$prompt "
 select opt in "${options[@]}" "Thoat"; do
   case "$REPLY" in
-  1) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_STG && break ;; //bước này sẽ chạy script build action
-  2) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_PRO && break ;;
+  1) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_STG && break ;; //bước này sẽ chạy script build action và chọn môi trường
+  2) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_PRO && break ;; // giống trên nhưng là prod
   3) echo "Select $opt" && bash $PATH_CUSTOM_BUMP_ACTION && break ;;
   $((${#options[@]} + 1)))
       echo "Goodbye!"
@@ -270,8 +271,56 @@ select opt in "${options[@]}" "Thoat"; do
 done
 
 ```
-Viết script deploy.sh: Tạo file scripts/func/build_action/build_config.sh
+Viết script config.sh: Tạo file scripts/func/config.sh
+```sh
+#!/bin/sh
+TAG_NAME=$1
+
+check_format_tag() {
+  if [[ "$TAG_NAME" =~ [a-z]{3}-([0-9]{1,3}(\.|\+)){3}[0-9]{1,3} ]]; then
+      echo "INFO: Tag name $TAG_NAME is the right format tag name for building the new version."
+  else
+      echo "ERROR: Tag name $TAG_NAME is NOT the right format tag name for building the new version."
+      exit 1
+  fi
+}
+
+get_regex_version() {
+  echo '[a-z]{3}|[0-9]{1,3}'
+}
+
+set_version_app() {
+  perl -i -pe "s/^\s*versionCode\s*\d*$/'        versionCode ${2}'/e" android/app/build.gradle
+  perl -i -pe "s/^\s*versionName\s*\"\d*.\d*.\d*\"$/'        versionName \"${1}\"'/e" android/app/build.gradle
+
+  perl -i -pe "s/^\s*CURRENT_PROJECT_VERSION\s*=\s*\d*.\d*.\d*;$/'        CURRENT_PROJECT_VERSION = $2;'/e" ios/LibertyApp.xcodeproj/project.pbxproj
+  perl -i -pe "s/^\s*MARKETING_VERSION\s*=\s*\d*.\d*.\d*;$/'        MARKETING_VERSION = $1;'/e" ios/LibertyApp.xcodeproj/project.pbxproj
+}
+
+split_version() {
+  VERSION=($(grep -oE $(get_regex_version) <<<"$TAG_NAME")) //truyền vào tag_name để split từng con số trong version ra ví dụ stg-1.1.1+1
+  VERSION_ENV=${VERSION[0]} //stg
+  VERSION_MAJOR=${VERSION[1]} //1
+  VERSION_MINOR=${VERSION[2]} //1
+  VERSION_PATCHES=${VERSION[3]} //1
+  VERSION_BUILD_NUMBER=${VERSION[4]} //+1
+  VERSION_FULL=${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCHES}
+  if [$2 == "environment"]; then
+    echo $VERSION_ENV
+  else
+    echo $VERSION_FULL
+  fi
+
+}
+
+
+
 ```
+
+
+Viết script build_config.sh: Tạo file scripts/func/build_action/build_config.sh
+
+```sh
 source scripts/func/config.sh
 
 fc_convert_tag() {
@@ -333,7 +382,7 @@ fc_prompt_confirm() {
 ```
 Viết script deploy.sh: Tạo file scripts/func/build_action/build_action.sh
 
-```
+```sh
 # /bin/bash -l
 source scripts/func/config.sh
 source scripts/func/build_action/build_config.sh
@@ -348,7 +397,7 @@ TAG_PRO="$(git tag -l --sort=-version:refname 'pro-*' | head -n 1)"
 VERSION_PRO=($(grep -oE $(get_regex_version) <<<"$TAG_PRO"))
 VERSION_PRO_PATCH=${VERSION_PRO[3]}
 
-if [ $ENV != "pro" ]; then
+if [ $ENV != "pro" ]; then //check nếu env khác pro
     # FETCH TO GET CURRENT BUILD TAG
     # STG TAG VERSION
     TAG_BUILD="$(git tag -l --sort=-version:refname $ENV-* | head -n 1)"
@@ -371,12 +420,41 @@ else
     TAG_NAME=$(fc_prompt_option $SKIP_PRO $BUMP_PRO)
 fi
 
-if [ ! -z "$TAG_NAME" -a "$TAG_NAME" != " " ]; then
+if [ ! -z "$TAG_NAME" -a "$TAG_NAME" != " " ]; then // nếu tag name ok thì chúng ta sẽ chạy script tag.sh
     echo "NEW TAG: ${TAG_NAME}"
     cd scripts && chmod +x tag.sh && ./tag.sh $TAG_NAME
 fi
 
 
 ```
+Viết script tag.sh: Tạo file scripts/func/tag.sh
+```sh
+# /bin/bash -l
+source func/config.sh
+export LANG=en_US.UTF-8
+
+TAG_NAME=$1
+
+check_format_tag $TAG_NAME
+
+cd ..
+// sau khi đánh tag xong mình sẽ push lên thì bước tiếp theo CI nó sẽ tự trigger
+echo "New release for $TAG_NAME at $(date '+%d/%m/%Y %H:%M:%S')" >>release.txt
+BRANCH=$(git branch | sed -n -e 's/^\* \(.*\)/\1/p')
+HEAD_HASH="$(git rev-parse --short HEAD)" 
+{
+  git add release.txt &&
+    git commit -m "EX-0/build: New release for $TAG_NAME at $(date '+%d/%m/%Y %H:%M:%S')" &&
+    git push origin $BRANCH &&
+    git tag -a $TAG_NAME -m "New release for $TAG_NAME" &&
+    git push origin $TAG_NAME
+} || {
+  git reset --soft $HEAD_HASH
+  git checkout $HEAD_HASH release.txt 
+}
+
+
+```
+
 
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
