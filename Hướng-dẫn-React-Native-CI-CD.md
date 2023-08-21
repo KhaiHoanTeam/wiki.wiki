@@ -229,6 +229,7 @@ FIREBASE_CLI_TOKEN: cái này là cái token gen ra từ tài khoản firebase c
 https://firebase.google.com/docs/cli?hl=vi#sign-in-test-cli các bạn vào đây để xem đăng nhập firebase cli
 PRO_GOOGLESERVICE_INFO_PLIST và PRO_GOOGLE_SERVICES_JSON: 2 cái này là 2 file mà khi tạo app trên firebase, các bạn copy rồi bỏ vào
 
+RELEASE_KEYSTORE_BASE64: ```keytool -genkeypair -v -storetype PKCS12 -keystore my-upload-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000``` nhập lệnh này để gen ra cái keystore
 
 
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
