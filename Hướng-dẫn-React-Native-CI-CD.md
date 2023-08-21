@@ -225,13 +225,13 @@ IOS_APP_ID=6462659738
 
 FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: Cái này là bạn sẽ cung cấp 1 cái password xác định nếu bạn có bảo mật 2 lớp (https://docs.fastlane.tools/best-practices/continuous-integration/) vào đây đọc thêm
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/setup%20env/setup_1.png?raw=true)
-ở đây mình có để 1 cái hình mẫu, bạn tạo xong rồi paste vào biến trên trong github.
+Hình 4.2: ở đây mình có để 1 cái hình mẫu, bạn tạo xong rồi paste vào biến trên trong github.
 
 FASTLANE_USER và FASTLANE_PASSWORD: 2 cái này thì là nick để bạn đăng nhập tài khoản developer apple
 
 FIREBASE_CLI_TOKEN: cái này là cái token gen ra từ tài khoản firebase của bạn để fastlane có thể đăng nhập vào mà up file lên.
 ![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/setup%20env/setup_2.png?raw=true)
-https://firebase.google.com/docs/cli?hl=vi#sign-in-test-cli các bạn vào đây để xem đăng nhập firebase cli
+Hình 4.3: https://firebase.google.com/docs/cli?hl=vi#sign-in-test-cli các bạn vào đây để xem đăng nhập firebase cli
 PRO_GOOGLESERVICE_INFO_PLIST và PRO_GOOGLE_SERVICES_JSON: 2 cái này là 2 file mà khi tạo app trên firebase, các bạn copy rồi bỏ vào
 
 RELEASE_KEYSTORE_BASE64: ```keytool -genkeypair -v -storetype PKCS12 -keystore my-upload-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000``` nhập lệnh này để gen ra cái keystore
