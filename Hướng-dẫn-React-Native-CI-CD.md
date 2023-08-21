@@ -170,7 +170,7 @@ platform :android do
       apk_path: ENV["APK_PATH"],
       groups: ENV["FIREBASE_GROUP_TESTER"],
       release_notes: change_log,
-      firebase_cli_token: ENV["FIREBASE_CLI_TOKEN"]
+      firebase_cli_token: ENV["FIREBASE_CLI_TOKEN"] // cái token này nó có ý nghĩa như là để đăng nhập cái tài khoản firebase của bạn để upload file lên á 
     )
   end
 
@@ -193,4 +193,42 @@ platform :android do
   end
 end
 ```
+
+## **Bước 4: Config ENV** 
+
+- Ở đây mình sẽ config Prod trước rồi tí ở dưới mình sẽ làm thêm môi trường staging và dev nha.
+
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/setup%20env/setup_4.png?raw=true)
+Hính 4.1: Chúng ta sẽ config các biến secret trước.
+CONFIG_ENV_PROD_BASE64: cái này bạn chuyển sang base64 cái đoạn bên dưới rồi copy bỏ vào (nhớ chỉnh lại theo dự án
+```
+NODE_ENV=staging
+ENV=STAGING
+
+# App name
+APP_NAME=[S]TrainingCICD
+
+# API Url
+API_URL=https://staging.libertycurrencyexchange.com.kh // các bạn thay api url theo dự án ở đây
+
+# Android
+ANDROID_APP_ID=com.trainingcicd
+ANDROID_FIREBASE_ID="1:260465327983:android:079732a4b04ca845a1329a"
+# IOS
+IOS_APP_IDENTIFIER=com.trainingcicd
+IOS_STORE_PROVISION=Store Liberty Exchange Stg
+IOS_FIREBASE_ID= "1:260465327983:ios:c46be0c496216c4ba1329a"
+IOS_APP_ID=6462659738
+```
+FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: Cái này là bạn sẽ cung cấp 1 cái password xác định nếu bạn có bảo mật 2 lớp (https://docs.fastlane.tools/best-practices/continuous-integration/) vào đây đọc thêm
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/setup%20env/setup_1.png?raw=true)
+ở đây mình có để 1 cái hình mẫu, bạn tạo xong rồi paste vào biến trên trong github.
+FASTLANE_USER và FASTLANE_PASSWORD: 2 cái này thì là nick để bạn đăng nhập tài khoản developer apple
+FIREBASE_CLI_TOKEN: cái này là cái token gen ra từ tài khoản firebase của bạn để fastlane có thể đăng nhập vào mà up file lên.
+![](https://github.com/KhaiHoanTeam/training-cicd-react-native/blob/main/img/setup%20env/setup_2.png?raw=true)
+https://firebase.google.com/docs/cli?hl=vi#sign-in-test-cli các bạn vào đây để xem đăng nhập firebase cli
+PRO_GOOGLESERVICE_INFO_PLIST và PRO_GOOGLE_SERVICES_JSON: 2 cái này là 2 file mà khi tạo app trên firebase, các bạn copy rồi bỏ vào
+
+
+
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
