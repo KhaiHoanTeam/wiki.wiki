@@ -236,5 +236,147 @@ PRO_GOOGLESERVICE_INFO_PLIST và PRO_GOOGLE_SERVICES_JSON: 2 cái này là 2 fil
 
 RELEASE_KEYSTORE_BASE64: ```keytool -genkeypair -v -storetype PKCS12 -keystore my-upload-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000``` nhập lệnh này để gen ra cái keystore. Sau khi có file prod.keystore bạn chạy lệnh này ```cat [tên_file].keystore | base64```
 
+Viết script deploy.sh: Tạo file scripts/deploy.sh
+```
+# /bin/bash -l
+source scripts/func/config.sh
+export LANG=en_US.UTF-8
+
+ENV_STG="stg"
+ENV_PRO="pro"
+PATH_BUILD_ACTION="scripts/func/build_action/build_action.sh"
+PATH_CUSTOM_BUMP_ACTION="scripts/func/bump_action/bump_action.sh"
+
+title="Select Build Environment:"
+prompt="Select Option: "
+options=("Staging" "Production" "Bump Version")
+
+echo "$title"
+PS3="$prompt "
+select opt in "${options[@]}" "Thoat"; do
+  case "$REPLY" in
+  1) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_STG && break ;; //bước này sẽ chạy script build action
+  2) echo "Select Build $opt" && bash $PATH_BUILD_ACTION $ENV_PRO && break ;;
+  3) echo "Select $opt" && bash $PATH_CUSTOM_BUMP_ACTION && break ;;
+  $((${#options[@]} + 1)))
+      echo "Goodbye!"
+      exit 0
+      ;;
+  *)
+      echo "Sai lua chon. chon lai."
+      continue
+      ;;
+  esac
+done
+
+```
+Viết script deploy.sh: Tạo file scripts/func/build_action/build_config.sh
+```
+source scripts/func/config.sh
+
+fc_convert_tag() {
+    local isBump="${2:-false}"
+    VERSION_BUILD=($(grep -oE $(get_regex_version) <<<"${1}"))
+    VERSION_ENV=${VERSION_BUILD[0]}
+    VERSION_MAJOR=${VERSION_BUILD[1]}
+    VERSION_MINOR=${VERSION_BUILD[2]}
+    VERSION_PATCH=${VERSION_BUILD[3]}
+    VERSION_NUMBER=${VERSION_BUILD[4]}
+    if "$isBump" ; then
+        VERSION_PATCH=$((VERSION_PATCH + 1))
+        VERSION_NUMBER=$([ ${VERSION_ENV} == 'pro' ] && echo $((VERSION_NUMBER + 1)) || echo $((1)))
+    else
+        VERSION_NUMBER=$((VERSION_NUMBER + 1))
+    fi
+    echo "${VERSION_ENV}-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}+${VERSION_NUMBER}"
+}
+
+fc_prompt_option() {
+    prompt="Select Build Option: "
+    options=("SKIP VERSION (${1})" "BUMP VERSION (${2})")
+
+    PS3="$prompt"
+    select opt in "${options[@]}" "Thoat"; do
+    case "$REPLY" in
+    1) echo ${1} && break ;;
+    2) echo ${2} && break ;;
+    $((${#options[@]} + 1)))
+        exit 1
+        ;;
+    *)
+        echo "Sai lua chon. chon lai."
+        continue
+        ;;
+    esac
+    done
+}
+
+fc_prompt_confirm() {
+  prompt="Confirm Build Tag: ${1} ? "
+  options=("Confirm")
+
+  PS3="$prompt"
+  select opt in "${options[@]}" "Thoat"; do
+      case "$REPLY" in
+      1) echo "${1}" && break ;;
+        $((${#options[@]} + 1)))
+          exit 0
+          ;;
+        *)
+        echo "Sai lua chon. chon lai."
+        continue
+        ;;
+      esac
+  done
+}
+
+```
+Viết script deploy.sh: Tạo file scripts/func/build_action/build_action.sh
+
+```
+# /bin/bash -l
+source scripts/func/config.sh
+source scripts/func/build_action/build_config.sh
+export LANG=en_US.UTF-8
+
+ENV=$1
+git fetch --tags -f
+TAG_NAME=""
+# FETCH TO GET PRO TAG
+# PRO TAG VERSION
+TAG_PRO="$(git tag -l --sort=-version:refname 'pro-*' | head -n 1)"
+VERSION_PRO=($(grep -oE $(get_regex_version) <<<"$TAG_PRO"))
+VERSION_PRO_PATCH=${VERSION_PRO[3]}
+
+if [ $ENV != "pro" ]; then
+    # FETCH TO GET CURRENT BUILD TAG
+    # STG TAG VERSION
+    TAG_BUILD="$(git tag -l --sort=-version:refname $ENV-* | head -n 1)"
+    VERSION_BUILD=($(grep -oE $(get_regex_version) <<<"$TAG_BUILD"))
+    VERSION_BUILD_PATCH=${VERSION_BUILD[3]}
+    echo "CURRENT TAG: ${TAG_BUILD}"
+    if [ $VERSION_PRO_PATCH = $VERSION_BUILD_PATCH ]; then
+        echo "NEW PRO BUILD TAG FOUND: ${TAG_PRO}"
+        SKIP=""$(fc_convert_tag $TAG_BUILD)
+        BUMP=""$(fc_convert_tag $TAG_BUILD true)
+        TAG_NAME=$(fc_prompt_option $SKIP $BUMP)
+    else
+        SKIP=$(fc_convert_tag $TAG_BUILD)
+        TAG_NAME=$(fc_prompt_confirm $SKIP)
+    fi
+else
+    echo "CURRENT TAG: ${TAG_PRO}"
+    SKIP_PRO=$(fc_convert_tag $TAG_PRO)
+    BUMP_PRO=$(fc_convert_tag $TAG_PRO true)
+    TAG_NAME=$(fc_prompt_option $SKIP_PRO $BUMP_PRO)
+fi
+
+if [ ! -z "$TAG_NAME" -a "$TAG_NAME" != " " ]; then
+    echo "NEW TAG: ${TAG_NAME}"
+    cd scripts && chmod +x tag.sh && ./tag.sh $TAG_NAME
+fi
+
+
+```
 
 - Đầu tiên chúng ta sẽ tạo file CI để trigger build, các bạn có thể vào đây và làm theo hướng dẫn chi tiết theo đường link này: https://docs.github.com/en/actions/quickstart. Nhưng ở đây Nguyên sẽ viết chi tiết và giải thích từng đoạn để mọi người có thể dễ hiểu để có thể áp dụng vào các project của Liberty Technology x KHH hoặc cho công ty 96.
